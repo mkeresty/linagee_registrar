@@ -7,12 +7,9 @@ import {
   getDefaultWallets,
   connectorsForWallets,
   wallet,
-  AvatarComponent,
 } from '@rainbow-me/rainbowkit';
 import { chain, createClient, configureChains, WagmiConfig } from 'wagmi';
-import { alchemyProvider } from 'wagmi/providers/alchemy';
-import { infuraProvider } from 'wagmi/providers/infura';
-import { publicProvider } from 'wagmi/providers/public';
+import { jsonRpcProvider } from 'wagmi/providers/jsonRpc';
 import { CssBaseline, PaletteMode, ThemeProvider } from "@mui/material";
 import { createTheme } from '@mui/material/styles';
 
@@ -20,7 +17,6 @@ import { createTheme } from '@mui/material/styles';
 
 import { Theme } from '@rainbow-me/rainbowkit';
 
-import avatarimg from '../public/face.jpg';
 import dynamic from 'next/dynamic';
 //import AppBar from '../components/AppBar';
 //import DrawingArea from './DrawingArea';
@@ -32,16 +28,10 @@ const ResponsiveAppBar = dynamic(() => import('../components/AppBar'), { ssr: fa
 
 
 const { chains, provider, webSocketProvider } = configureChains(
+  [chain.mainnet],
   [
-    chain.mainnet,
-    ...(process.env.NEXT_PUBLIC_ENABLE_TESTNETS === 'false'
-      ? [chain.mainnet]
-      : []),
-  ],
-  [
-    alchemyProvider({ apiKey: process.env.ALCHEMY_API, priority: 0 }),
-    infuraProvider({ apiKey: process.env.INFURA_API, priority: 1}),
-    publicProvider({ priority: 2 }),
+    jsonRpcProvider({ rpc: () => ({ http: 'https://ethereum-rpc.publicnode.com' }) }),
+    jsonRpcProvider({ rpc: () => ({ http: 'https://eth.drpc.org' }) }),
   ]
 );
 
